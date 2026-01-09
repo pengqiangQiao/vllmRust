@@ -1,0 +1,42 @@
+# Rust编译输出
+/target/
+**/*.rs.bk
+*.pdb
+
+# Cargo lock文件 (库项目通常不提交)
+# Cargo.lock
+
+# IDE配置文件
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# 日志文件
+*.log
+
+# 模型文件和检查点
+*.json
+*.bin
+*.onnx
+*.pt
+*.pth
+model_checkpoint.*
+quantization_params.*
+
+# 数据文件
+*.csv
+*.txt
+*.parquet
+data/
+datasets/
+
+# 临时文件
+tmp/
+temp/
+*.tmp

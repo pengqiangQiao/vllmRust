@@ -1,0 +1,59 @@
+[package]
+name = "vllmRust"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# 序列化/反序列化 - 类似Java的Jackson/Gson
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# 异步运行时 - 类似Java的CompletableFuture/ExecutorService
+tokio = { version = "1.0", features = ["full"] }
+
+# HTTP客户端/服务器 - 类似Java的Spring Boot/OkHttp
+reqwest = { version = "0.11", features = ["json"] }
+axum = "0.7"
+
+# 数学计算 - 类似Java的Apache Commons Math
+ndarray = "0.15"
+nalgebra = "0.32"
+
+# 随机数生成 - 类似Java的Random
+rand = "0.8"
+
+# 日期时间 - 类似Java的java.time
+chrono = "0.4"
+
+# 日志 - 类似Java的SLF4J/Log4j
+log = "0.4"
+env_logger = "0.11"
+
+# 错误处理 - 类似Java的自定义异常
+anyhow = "1.0"
+thiserror = "1.0"
+
+# 并发 - 类似Java的ConcurrentHashMap
+dashmap = "5.5"
+
+# 配置文件 - 类似Java的Properties/YAML
+config = "0.14"
+
+# 命令行参数 - 类似Java的Apache Commons CLI
+clap = { version = "4.5", features = ["derive"] }
+
+# AI/ML 框架
+# Burn - 深度学习框架
+burn = { version = "0.14", features = ["ndarray", "train", "std"] }
+burn-ndarray = "0.14"
+
+# Candle - Hugging Face的Rust ML框架
+candle-core = "0.6"
+candle-nn = "0.6"
+candle-transformers = "0.6"
+
+# llama.cpp 绑定
+llama-cpp-2 = "0.1"
+
+# Ollama API 客户端
+ollama-rs = "0.2"

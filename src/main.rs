@@ -33,6 +33,11 @@ mod llamacpp_integration;  // llama.cpp 推理引擎
 mod ollama_integration;    // Ollama 本地模型运行
 mod sglang_integration;    // SGLang 结构化生成
 
+// 高级性能优化模块
+mod cuda_optimization;     // CUDA/cuDNN 推理优化
+mod wasm_integration;      // WebAssembly 集成
+mod inference_gateway;     // 高并发推理网关
+
 use anyhow::Result;
 use std::collections::HashMap;
 
@@ -95,6 +100,11 @@ async fn main() -> Result<()> {
             demo_llamacpp_integration().await?;
             demo_ollama_integration().await?;
             demo_sglang_integration().await?;
+            
+            // 演示高级性能优化
+            demo_cuda_optimization().await?;
+            demo_wasm_integration().await?;
+            demo_inference_gateway().await?;
         }
     }
     
@@ -765,6 +775,158 @@ async fn demo_sglang_integration() -> Result<()> {
     sglang_integration::SGLangFeatures::demonstrate_programming_interface()?;
     sglang_integration::SGLangFeatures::demonstrate_performance()?;
     sglang_integration::SGLangFeatures::demonstrate_use_cases()?;
+    
+    Ok(())
+}
+
+/// 演示 CUDA/cuDNN 推理优化
+async fn demo_cuda_optimization() -> Result<()> {
+    println!("\n🚀 【模块13：CUDA/cuDNN 推理优化】");
+    println!("{}", "-".repeat(80));
+    
+    // 创建 CUDA 推理引擎
+    let config = cuda_optimization::CudaInferenceConfig::default();
+    let engine = cuda_optimization::CudaInferenceEngine::new(config)?;
+    
+    // GPU 推理
+    let input = vec![0.1; 1000];
+    let output = engine.infer(&input)?;
+    println!("✓ GPU 推理输出: {} 维", output.len());
+    
+    // 批量推理
+    let inputs = vec![vec![0.1; 1000]; 10];
+    let outputs = engine.batch_infer(inputs)?;
+    println!("✓ 批量推理: {} 个结果", outputs.len());
+    
+    // cuDNN 优化
+    let optimizer = cuda_optimization::CudnnOptimizer::new(
+        cuda_optimization::CudaInferenceConfig::default()
+    );
+    optimizer.optimize_convolution()?;
+    optimizer.optimize_matmul()?;
+    
+    // 多 GPU 并行
+    let multi_gpu = cuda_optimization::MultiGpuInference::new(
+        2,
+        cuda_optimization::CudaInferenceConfig::default()
+    )?;
+    let parallel_inputs = vec![vec![0.1; 1000]; 20];
+    let parallel_outputs = multi_gpu.parallel_infer(parallel_inputs)?;
+    println!("✓ 多 GPU 并行: {} 个结果", parallel_outputs.len());
+    
+    // 性能分析
+    cuda_optimization::CudaProfiler::profile_inference()?;
+    cuda_optimization::CudaProfiler::optimization_suggestions()?;
+    
+    Ok(())
+}
+
+/// 演示 WASM 集成
+async fn demo_wasm_integration() -> Result<()> {
+    println!("\n🌐 【模块14：WebAssembly 集成】");
+    println!("{}", "-".repeat(80));
+    
+    // 创建 WASM 推理引擎
+    let config = wasm_integration::WasmInferenceConfig::default();
+    let engine = wasm_integration::WasmInferenceEngine::new(config)?;
+    
+    // 加载模型
+    engine.load_model().await?;
+    
+    // 浏览器端推理
+    let input = vec![0.1; 100];
+    let output = engine.infer(&input)?;
+    println!("✓ WASM 推理输出: {} 维", output.len());
+    
+    // 批量推理
+    let inputs = vec![vec![0.1; 100]; 5];
+    let outputs = engine.batch_infer(inputs)?;
+    println!("✓ 批量推理: {} 个结果", outputs.len());
+    
+    // 优化演示
+    wasm_integration::WasmOptimizer::optimize_for_size()?;
+    wasm_integration::WasmOptimizer::optimize_for_speed()?;
+    
+    // JavaScript 互操作
+    wasm_integration::WasmJsInterop::export_functions()?;
+    wasm_integration::WasmJsInterop::js_usage_example();
+    
+    // 性能监控
+    wasm_integration::WasmPerformanceMonitor::monitor_inference()?;
+    
+    // 应用场景
+    wasm_integration::WasmUseCases::client_side_ai();
+    wasm_integration::WasmUseCases::edge_computing();
+    wasm_integration::WasmUseCases::privacy_protection();
+    
+    // 部署指南
+    wasm_integration::WasmDeploymentGuide::build_instructions();
+    wasm_integration::WasmDeploymentGuide::deployment_instructions();
+    
+    // 特性对比
+    wasm_integration::WasmFeatureComparison::compare_with_alternatives();
+    
+    Ok(())
+}
+
+/// 演示高并发推理网关
+async fn demo_inference_gateway() -> Result<()> {
+    println!("\n⚡ 【模块15：高并发推理网关】");
+    println!("{}", "-".repeat(80));
+    
+    // 创建网关配置
+    let config = inference_gateway::GatewayConfig {
+        port: 8080,
+        max_concurrent_requests: 10000,
+        queue_size: 100000,
+        batch_size: 32,
+        batch_timeout_ms: 10,
+        rate_limit_qps: 10000,
+    };
+    
+    // 创建推理网关
+    let gateway = inference_gateway::InferenceGateway::new(config);
+    
+    // 启动网关服务
+    gateway.start().await?;
+    
+    println!("\n✓ 推理网关已启动");
+    println!("  - 支持 RESTful API");
+    println!("  - 支持批量推理");
+    println!("  - 支持健康检查");
+    println!("  - 支持指标监控");
+    
+    // 特性演示
+    inference_gateway::GatewayFeatures::demonstrate_high_concurrency();
+    inference_gateway::GatewayFeatures::demonstrate_dynamic_batching();
+    inference_gateway::GatewayFeatures::demonstrate_reliability();
+    inference_gateway::GatewayFeatures::demonstrate_observability();
+    
+    println!("\n💡 API 使用示例:");
+    println!(r#"
+# 单次推理
+curl -X POST http://localhost:8080/api/v1/infer \
+  -H "Content-Type: application/json" \
+  -d '{{
+    "request_id": "req-001",
+    "input": [0.1, 0.2, 0.3],
+    "model": "llama2"
+  }}'
+
+# 批量推理
+curl -X POST http://localhost:8080/api/v1/batch_infer \
+  -H "Content-Type: application/json" \
+  -d '[
+    {{"request_id": "req-001", "input": [0.1], "model": "llama2"}},
+    {{"request_id": "req-002", "input": [0.2], "model": "llama2"}}
+  ]'
+
+# 健康检查
+curl http://localhost:8080/health
+
+# 获取指标
+curl http://localhost:8080/metrics
+"#);
     
     Ok(())
 }

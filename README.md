@@ -124,7 +124,10 @@ vllmRust/
     ├── candle_integration.rs   # 🕯️ Candle ML 框架集成
     ├── llamacpp_integration.rs # 🦙 llama.cpp 推理引擎集成
     ├── ollama_integration.rs   # 🦙 Ollama 本地模型运行集成
-    └── sglang_integration.rs   # 🔧 SGLang 结构化生成集成
+    ├── sglang_integration.rs   # 🔧 SGLang 结构化生成集成
+    ├── cuda_optimization.rs    # ⚡ CUDA/cuDNN 推理优化
+    ├── wasm_integration.rs     # 🌐 WebAssembly 集成
+    └── inference_gateway.rs    # 🔥 高并发推理网关
 ```
 
 ## 💡 核心模块说明

@@ -38,6 +38,10 @@ mod cuda_optimization;     // CUDA/cuDNN 推理优化
 mod wasm_integration;      // WebAssembly 集成
 mod inference_gateway;     // 高并发推理网关
 
+// 训推一体化模块
+mod lora_training;         // LoRA 增量训练
+mod model_converter;       // 模型格式转换 (Mcore-Bridge)
+
 use anyhow::Result;
 use std::collections::HashMap;
 
@@ -105,6 +109,10 @@ async fn main() -> Result<()> {
             demo_cuda_optimization().await?;
             demo_wasm_integration().await?;
             demo_inference_gateway().await?;
+            
+            // 演示训推一体化
+            demo_lora_training().await?;
+            demo_model_converter().await?;
         }
     }
     
@@ -865,6 +873,148 @@ async fn demo_wasm_integration() -> Result<()> {
     
     // 特性对比
     wasm_integration::WasmFeatureComparison::compare_with_alternatives();
+    
+    Ok(())
+}
+
+/// 演示 LoRA 增量训练
+async fn demo_lora_training() -> Result<()> {
+    println!("\n🎯 【模块16：LoRA 增量训练】");
+    println!("{}", "-".repeat(80));
+    
+    // 创建 LoRA 配置
+    let config = lora_training::LoRAConfig {
+        rank: 8,
+        alpha: 16.0,
+        dropout: 0.1,
+        target_modules: vec!["q_proj".to_string(), "v_proj".to_string()],
+        learning_rate: 3e-4,
+        epochs: 3,
+        batch_size: 4,
+    };
+    
+    // 创建 LoRA 训练器
+    let mut trainer = lora_training::LoRATrainer::new(config);
+    
+    // 初始化 LoRA 层
+    let model_config = lora_training::ModelConfig {
+        hidden_size: 4096,
+        total_params: 7_000_000_000,  // 7B 模型
+    };
+    
+    trainer.initialize_lora_layers(model_config)?;
+    
+    // 训练 LoRA
+    let metrics = trainer.train(1000)?;
+    println!("\n✓ 训练指标:");
+    for metric in &metrics {
+        println!("  Epoch {}: Loss = {:.4}, LR = {:.6}",
+                 metric.epoch, metric.loss, metric.learning_rate);
+    }
+    
+    // 保存 LoRA 权重
+    trainer.save_lora_weights("lora_weights.safetensors")?;
+    
+    // 加载 LoRA 权重
+    trainer.load_lora_weights("lora_weights.safetensors")?;
+    
+    // 合并 LoRA 到基础模型
+    trainer.merge_lora_to_base()?;
+    
+    // 特性演示
+    lora_training::LoRAFeatures::demonstrate_efficiency();
+    lora_training::LoRAFeatures::demonstrate_flexibility();
+    lora_training::LoRAFeatures::demonstrate_use_cases();
+    
+    Ok(())
+}
+
+/// 演示模型格式转换
+async fn demo_model_converter() -> Result<()> {
+    println!("\n🔄 【模块17：模型格式转换 (Mcore-Bridge)】");
+    println!("{}", "-".repeat(80));
+    
+    // 示例 1: PyTorch -> Safetensors
+    println!("\n📋 示例 1: PyTorch -> Safetensors");
+    let config1 = model_converter::ConversionConfig {
+        source_format: model_converter::ModelFormat::PyTorch,
+        target_format: model_converter::ModelFormat::Safetensors,
+        quantization: None,
+        preserve_metadata: true,
+        verify_conversion: true,
+    };
+    
+    let converter1 = model_converter::ModelConverter::new(config1);
+    converter1.convert("model.pt", "model.safetensors")?;
+    
+    // 示例 2: Safetensors -> GGUF (带量化)
+    println!("\n📋 示例 2: Safetensors -> GGUF (Q4 量化)");
+    let config2 = model_converter::ConversionConfig {
+        source_format: model_converter::ModelFormat::Safetensors,
+        target_format: model_converter::ModelFormat::GGUF,
+        quantization: Some(model_converter::QuantizationType::GGUF_Q4_0),
+        preserve_metadata: true,
+        verify_conversion: true,
+    };
+    
+    let converter2 = model_converter::ModelConverter::new(config2);
+    converter2.convert("model.safetensors", "model-q4.gguf")?;
+    
+    // 示例 3: GGUF -> Safetensors
+    println!("\n📋 示例 3: GGUF -> Safetensors");
+    let config3 = model_converter::ConversionConfig {
+        source_format: model_converter::ModelFormat::GGUF,
+        target_format: model_converter::ModelFormat::Safetensors,
+        quantization: None,
+        preserve_metadata: true,
+        verify_conversion: true,
+    };
+    
+    let converter3 = model_converter::ModelConverter::new(config3);
+    converter3.convert("model.gguf", "model.safetensors")?;
+    
+    // 批量转换
+    println!("\n📋 批量转换示例:");
+    let tasks = vec![
+        model_converter::ConversionTask {
+            source_path: "model1.pt".to_string(),
+            target_path: "model1.safetensors".to_string(),
+            config: config1.clone(),
+        },
+        model_converter::ConversionTask {
+            source_path: "model2.pt".to_string(),
+            target_path: "model2.safetensors".to_string(),
+            config: config1.clone(),
+        },
+    ];
+    
+    model_converter::BatchConverter::convert_batch(tasks)?;
+    
+    // 工具演示
+    println!("\n🔧 转换工具:");
+    let format = model_converter::ConversionUtils::detect_format("model.gguf")?;
+    println!("  - 检测格式: {:?}", format);
+    
+    let source_size = 14_000_000_000; // 14GB
+    let target_size = model_converter::ConversionUtils::estimate_size(
+        source_size,
+        Some(model_converter::QuantizationType::GGUF_Q4_0)
+    );
+    println!("  - 原始大小: {}GB", source_size / 1_000_000_000);
+    println!("  - 转换后大小: {}GB", target_size / 1_000_000_000);
+    
+    // 特性演示
+    model_converter::ConversionFeatures::demonstrate_formats();
+    model_converter::ConversionFeatures::demonstrate_conversions();
+    model_converter::ConversionFeatures::demonstrate_use_cases();
+    
+    println!("\n💡 训推一体化工作流:");
+    println!("  1. 使用 Burn/PyTorch 训练模型");
+    println!("  2. 使用 LoRA 进行增量微调");
+    println!("  3. 转换为 Safetensors 格式");
+    println!("  4. 量化为 GGUF Q4 格式");
+    println!("  5. 使用 llama.cpp 高效推理");
+    println!("  6. 部署到推理网关");
     
     Ok(())
 }
